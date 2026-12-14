@@ -34,6 +34,10 @@ return [
 
     'Invalid chart option {option}: expected {expected}; {type} given.' =>
         'Opción de gráfico {option} inválida: se esperaba {expected}; se recibió {type}.',
+    'Unknown chart type {type}; expected one of {expected}.' =>
+        'Tipo de gráfico desconocido {type}; se esperaba uno de {expected}.',
+    'Unknown image format {format}; expected one of {expected}.' =>
+        'Formato de imagen desconocido {format}; se esperaba uno de {expected}.',
     'Chart output format {format} is not supported by the renderer.' =>
         'El formato de salida del gráfico {format} no está soportado por el renderizador.',
     'No valid TTF font found.' =>

@@ -44,16 +44,18 @@ final class ChartExceptionsTest extends TestCase
 {
     public function testDimensionsThatAreNotPositiveAreATranslatableError(): void
     {
-        $exception = null;
-        try {
-            new Size(0, 10);
-        } catch (Throwable $e) {
-            $exception = $e;
-        }
+        foreach ([[0, 10], [10, 0]] as [$width, $height]) {
+            $exception = null;
+            try {
+                new Size($width, $height);
+            } catch (Throwable $e) {
+                $exception = $e;
+            }
 
-        $this->assertInstanceOf(ChartException::class, $exception);
-        $this->assertInstanceOf(TranslatableInterface::class, $exception);
-        $this->assertSame('Chart dimensions must be positive.', $exception->getMessage());
+            $this->assertInstanceOf(ChartException::class, $exception);
+            $this->assertInstanceOf(TranslatableInterface::class, $exception);
+            $this->assertSame('Chart dimensions must be positive.', $exception->getMessage());
+        }
     }
 
     public function testAChartWithoutDatasetsIsATranslatableError(): void

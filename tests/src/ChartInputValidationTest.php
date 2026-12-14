@@ -270,13 +270,27 @@ final class ChartInputValidationTest extends TestCase
             $this->assertNull($dataset->getLabel());
             $this->assertSame(ColorPalette::RICH_BLUE->value, (string) $dataset->getColor());
         }
-        foreach ([null, '', '0', 'unknown'] as $type) {
-            $chart = (new ChartFactory())->createFromArray(['type' => $type, 'title' => null, 'label_x' => '', 'label_y' => '0', 'datasets' => null, 'options' => null]);
-            $this->assertSame(ChartType::BAR, $chart->getType());
-            $this->assertNull($chart->getTitle());
-            $this->assertNull($chart->getLabelX());
-            $this->assertNull($chart->getLabelY());
-            $this->assertSame([], $chart->getDatasets());
+        $chart = (new ChartFactory())->createFromArray(['type' => null, 'title' => null, 'label_x' => '', 'label_y' => '0', 'datasets' => null, 'options' => null]);
+        $this->assertSame(ChartType::BAR, $chart->getType());
+        $this->assertNull($chart->getTitle());
+        $this->assertNull($chart->getLabelX());
+        $this->assertNull($chart->getLabelY());
+        $this->assertSame([], $chart->getDatasets());
+        $this->assertSame(ChartType::PIE, (new ChartFactory())->createFromArray(['type' => 'pie'])->getType());
+    }
+
+    public function testAnUnknownChartTypeIsATranslatableError(): void
+    {
+        foreach (['', '0', 'pi'] as $type) {
+            try {
+                (new ChartFactory())->createFromArray(['type' => $type]);
+                $this->fail('An unknown chart type must be rejected.');
+            } catch (ChartException $exception) {
+                $this->assertSame(
+                    'Unknown chart type ' . $type . '; expected one of bar, horizontal_bar, stacked_bar, line, area, scatter, bubble, pie, donut, radar, waterfall.',
+                    $exception->getMessage()
+                );
+            }
         }
     }
 

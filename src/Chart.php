@@ -242,7 +242,9 @@ class Chart implements ChartInterface
         } elseif ($this->type === ChartType::WATERFALL) {
             $this->validate();
             $points = reset($datasets)->getPoints();
-            $runningTotal = $points[0]->getValue();
+            // The same totals that the renderer draws: from 0, each point
+            // added once.
+            $runningTotal = 0;
             foreach ($points as $point) {
                 $runningTotal += $point->getValue();
                 $maxValue = max($maxValue, $runningTotal);

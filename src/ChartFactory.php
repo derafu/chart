@@ -32,7 +32,11 @@ class ChartFactory implements ChartFactoryInterface
     {
         $type = $options['type'] ?? ChartType::BAR;
         if (is_string($type)) {
-            $type = ChartType::tryFrom($type) ?? ChartType::BAR;
+            $type = ChartType::tryFrom($type) ?? throw new ChartException([
+                'Unknown chart type {type}; expected one of {expected}.',
+                'type' => $type,
+                'expected' => implode(', ', array_column(ChartType::cases(), 'value')),
+            ]);
         } elseif (!$type instanceof ChartType) {
             throw new ChartException([
                 'Invalid chart option {option}: expected {expected}; {type} given.',

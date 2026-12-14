@@ -21,7 +21,7 @@ use Derafu\Chart\Dataset\StandardDataset;
 use Derafu\Chart\Enum\ChartType;
 use Derafu\Chart\Enum\ColorGroup;
 use Derafu\Chart\Enum\ColorPalette;
-use Derafu\Chart\Enum\ImageFormat;
+use Derafu\Chart\Exception\ChartException;
 use Derafu\Chart\Model\BubblePoint;
 use Derafu\Chart\Model\Color;
 use Derafu\Chart\Model\Margin;
@@ -696,19 +696,25 @@ class ChartGdRendererTest extends TestCase
         $this->assertSame(0, $counts[1], 'Disabled value labels must not draw their configured color.');
     }
 
-    public function testAnUnknownFormatFallsBackToAPngWithTheConfiguredDimensions(): void
+    public function testAnUnknownFormatIsATranslatableError(): void
+    {
+        $this->expectException(ChartException::class);
+        $this->expectExceptionMessage('Unknown image format jgp; expected one of png, jpeg, webp, gif, svg, txt.');
+
+        new ChartOptions(imageFormat: 'jgp');
+    }
+
+    public function testAFormatGivenAsTextIsUsed(): void
     {
         $size = new Size(width: 320, height: 240);
-        $options = new ChartOptions(size: $size, imageFormat: 'unknown');
         $chart = new Chart(
             datasets: [new StandardDataset(['points' => ['Low' => 7, 'High' => 43]])],
-            options: $options,
+            options: new ChartOptions(size: $size, imageFormat: 'gif'),
         );
 
-        $this->assertSame(ImageFormat::PNG, $options->getImageFormat());
         $info = getimagesizefromstring($chart->render());
         $this->assertIsArray($info);
-        $this->assertSame('image/png', $info['mime']);
+        $this->assertSame('image/gif', $info['mime']);
         $this->assertSame($size->toArray(), ['width' => $info[0], 'height' => $info[1]]);
     }
 

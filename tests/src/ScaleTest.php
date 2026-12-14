@@ -51,6 +51,31 @@ final class ScaleTest extends TestCase
         ], $scale->toArray());
     }
 
+    /** @return array<string, array{int, int, float, int, int}> */
+    public static function niceScales(): array
+    {
+        return [
+            'an extra of the whole range above' => [100, 0, 1.0, 0, 200],
+            'an extra of the whole range below' => [0, -100, 1.0, -200, 100],
+            'an increment of five times a power of ten' => [200, 0, 0.05, 0, 250],
+            'an increment of exactly two' => [7, -3, 0.0, -4, 8],
+            'an increment of exactly five' => [22, -3, 0.0, -5, 25],
+        ];
+    }
+
+    #[DataProvider('niceScales')]
+    public function testTheBoundsAreMultiplesOfANiceIncrementAroundTheExtraSpace(
+        int $max,
+        int $min,
+        float $extra,
+        int $scaleMin,
+        int $scaleMax,
+    ): void {
+        $scale = new Scale(max: $max, min: $min, extra: $extra);
+
+        $this->assertSame([$scaleMin, $scaleMax], [$scale->getMin(), $scale->getMax()]);
+    }
+
     public function testDecimalScalesKeepFractionalBoundsInsteadOfCollapsingToZero(): void
     {
         $scale = new Scale(max: 0.2, extra: 0.0, decimals: 2);

@@ -16,6 +16,7 @@ use Derafu\Chart\Contract\ChartOptionsInterface;
 use Derafu\Chart\Contract\RendererInterface;
 use Derafu\Chart\Enum\ColorPalette;
 use Derafu\Chart\Enum\ImageFormat;
+use Derafu\Chart\Exception\ChartException;
 use Derafu\Chart\Model\Color;
 use Derafu\Chart\Model\Margin;
 use Derafu\Chart\Model\Size;
@@ -169,7 +170,11 @@ class ChartOptions implements ChartOptionsInterface
         $this->showLabelsOnGrid = $showLabelsOnGrid;
         $this->labelXAngle = $labelXAngle;
         $this->imageFormat = is_string($imageFormat)
-            ? (ImageFormat::tryFrom($imageFormat) ?? ImageFormat::PNG)
+            ? (ImageFormat::tryFrom($imageFormat) ?? throw new ChartException([
+                'Unknown image format {format}; expected one of {expected}.',
+                'format' => $imageFormat,
+                'expected' => implode(', ', array_column(ImageFormat::cases(), 'value')),
+            ]))
             : $imageFormat
         ;
         $this->renderer = $renderer;
